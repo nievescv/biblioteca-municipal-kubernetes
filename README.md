@@ -227,6 +227,6 @@ La explicación detallada y las respuestas a las preguntas del enunciado están 
 
 Kubernetes · Kustomize · kubectl · GNU Make · nginx · hashicorp/http-echo · k3d/k3s · WSL2
 
----
+## Autora
 
-**Autora:** Nieves Casado Vicente · 2.º ASIR · Servicios de Red e Internet · 2026/2027
+**Nieves Casado Vicente** — ASIR · Big Data & IA · 2026/2027
