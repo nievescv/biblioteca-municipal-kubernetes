@@ -1,9 +1,17 @@
 # Biblioteca Municipal de Villanorte
 
-Laboratorio de **Servicios de Red e Internet** (2.º ASIR): dos servicios internos en Kubernetes, una base Kustomize reutilizable, dos variantes de entorno y un `Makefile` que automatiza validación, despliegue, pruebas, estado y borrado.
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white)](https://kubernetes.io/)
+[![Kustomize](https://img.shields.io/badge/Kustomize-326CE5?style=flat-square)](https://kustomize.io/)
+[![Make](https://img.shields.io/badge/Make-6D00CC?style=flat-square&logo=gnumake&logoColor=white)](https://www.gnu.org/software/make/)
+[![nginx](https://img.shields.io/badge/nginx-009639?style=flat-square&logo=nginx&logoColor=white)](https://nginx.org/)
+[![k3d](https://img.shields.io/badge/k3d-FF6B6B?style=flat-square)](https://k3d.io/)
+[![K3s](https://img.shields.io/badge/K3s-FFC61C?style=flat-square&logo=k3s&logoColor=black)](https://k3s.io/)
+[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/features/actions)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-yellow?style=flat-square)](LICENSE)
 
 [![Validar](https://github.com/nievescv/biblioteca-municipal-kubernetes/actions/workflows/validar.yml/badge.svg)](https://github.com/nievescv/biblioteca-municipal-kubernetes/actions/workflows/validar.yml)
-[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-blue)](LICENSE)
+
+Laboratorio de **Servicios de Red e Internet** (2.º ASIR): dos servicios internos en Kubernetes, una base Kustomize reutilizable, dos variantes de entorno y un `Makefile` que automatiza validación, despliegue, pruebas, estado y borrado.
 
 ## Introducción
 
@@ -44,10 +52,10 @@ En la raíz del repositorio están `k3d/cluster.yaml` (clúster local reproducib
 
 Requisitos: `kubectl`, GNU Make y Zsh. Si no tienes un clúster, puedes crear uno local con `k3d cluster create --config k3d/cluster.yaml --wait` (probado en k3d/k3s).
 
+```zsh
 # desde la raíz del repositorio
 k3d cluster create --config k3d/cluster.yaml --wait
 
-```zsh
 cd k8s/labs/biblioteca
 make help                        # ayuda
 make todo                        # desarrollo: validar + deploy + test
