@@ -229,4 +229,4 @@ Kubernetes · Kustomize · kubectl · GNU Make · nginx · hashicorp/http-echo �
 
 ---
 
-**Autora:** Nieves Casado Vicente · 2.º ASIR · Servicios de Red e Internet · curso 2026/2027
+**Autora:** Nieves Casado Vicente · 2.º ASIR · Servicios de Red e Internet · 2026/2027
