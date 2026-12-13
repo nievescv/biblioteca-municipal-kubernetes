@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo
+  labels:
+    app.kubernetes.io/name: catalogo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: catalogo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: catalogo
+    spec:
+      containers:
+        - name: catalogo
+          image: hashicorp/http-echo:1.0.0
+          args:
+            - "-text=Catálogo de la Biblioteca de Villanorte"
+            - "-listen=:5678"
+          ports:
+            - name: http
+              containerPort: 5678
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

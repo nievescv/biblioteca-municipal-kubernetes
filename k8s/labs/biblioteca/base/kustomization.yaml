@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Manifiestos comunes a todos los entornos. Ninguno lleva namespace:
+# cada overlay decide en qué namespace se despliega la aplicación.
+resources:
+  - web-deployment.yaml
+  - web-service.yaml
+  - catalogo-deployment.yaml
+  - catalogo-service.yaml
+
+# Etiqueta común que identifica todos los objetos de la aplicación.
+# includeSelectors hace que también se añada a los selectores, de modo que
+# Deployments y Services sigan apuntando a los mismos Pods.
+labels:
+  - pairs:
+      part-of: biblioteca
+    includeSelectors: true
