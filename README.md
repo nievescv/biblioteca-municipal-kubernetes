@@ -2,6 +2,22 @@
 
 Laboratorio de **Servicios de Red e Internet** (2.º ASIR): dos servicios internos en Kubernetes, una base Kustomize reutilizable, dos variantes de entorno y un `Makefile` que automatiza validación, despliegue, pruebas, estado y borrado.
 
+## Introducción
+
+Este repositorio contiene la práctica **«Biblioteca municipal en Kubernetes»**. La biblioteca de Villanorte necesita publicar dos servicios internos —la página web de la biblioteca y un servicio de consulta del catálogo— y se quiere hacerlo de una forma que se pueda mantener sin duplicar ficheros cada vez que cambia un entorno.
+
+Para conseguirlo se va a construir lo siguiente:
+
+- **Una base Kustomize común** (`base/`) con los cuatro manifiestos de la aplicación: el Deployment y el Service `web` (nginx con versión fija, 2 réplicas, requests, limits y puerto con nombre `http`) y el Deployment y el Service `catalogo` (`hashicorp/http-echo`, que responde con el texto del catálogo en el puerto 5678). Todos los objetos llevan la etiqueta común `part-of: biblioteca` y la base **no** incluye ningún namespace.
+- **Dos variantes (overlays)** que reutilizan la base sin modificarla:
+  - `overlays/desarrollo/`: crea el namespace `biblioteca-dev`, fija 1 réplica por servicio y cambia el texto del catálogo a `[DESARROLLO]` con un parche.
+  - `overlays/produccion/`: crea el namespace `biblioteca-prod`, fija 3 réplicas de web y 2 de catálogo, cambia el texto a `[PRODUCCION]` con un parche y duplica el límite de memoria de web (de 128Mi a 256Mi) con otro parche.
+- **Un `Makefile`** en la raíz del laboratorio que concentra todo el ciclo de vida con ocho objetivos —`help`, `ver`, `validar`, `deploy`, `test`, `estado`, `borrar` y `todo`— y la variable `ENTORNO ?= desarrollo`, de modo que todo se despliega con comandos como `make todo ENTORNO=produccion`.
+
+El trabajo se valida ejecutando **siete comprobaciones reales** sobre un clúster k3d: que las dos variantes conviven, que `make test` muestra el texto correcto en cada entorno, que `make estado` refleja las réplicas esperadas, que la memoria de web se duplica en producción, que un cambio de versión de nginx en un único fichero llega a los dos entornos, que `make validar` falla antes de desplegar si un recurso está mal escrito y que `make borrar` deja el clúster sin rastro. Cada comprobación está documentada con su salida y con capturas de terminal, y al final del README del laboratorio se responden las tres preguntas del enunciado.
+
+El alcance es intencionadamente el de un servicio interno: ambos Services son `ClusterIP` y el catálogo es un servicio simulado. No se incluye Ingress, persistencia ni un catálogo real, porque el objetivo de la práctica es demostrar la reutilización de manifiestos con Kustomize y la automatización con Make, no construir la aplicación completa de la biblioteca.
+
 ![Arquitectura: Services hacia Deployments](k8s/labs/biblioteca/docs/diagramas/arquitectura-biblioteca.png)
 
 ## Qué contiene

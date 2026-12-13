@@ -2,6 +2,18 @@
 
 Aplicación de ejemplo para **Servicios de Red e Internet** (2.º ASIR). Publica dos servicios internos en Kubernetes —la web de la biblioteca y un catálogo simulado— con una base Kustomize reutilizable, dos variantes (desarrollo y producción) y un `Makefile` que concentra todo el ciclo de vida.
 
+## Introducción
+
+La biblioteca municipal de Villanorte necesita publicar dos servicios internos —su página web y un servicio de consulta del catálogo— y poder desplegarlos en desarrollo y en producción sin duplicar ficheros. Esta práctica resuelve esa necesidad con Kustomize y un `Makefile`.
+
+La solución se compone de tres piezas:
+
+- **La base (`base/`)** contiene los cuatro manifiestos comunes a todos los entornos: el Deployment y el Service `web` (nginx con versión fija, 2 réplicas, requests, limits y puerto con nombre `http`) y el Deployment y el Service `catalogo` (`hashicorp/http-echo`, que responde con el texto del catálogo en el puerto 5678). Todos los objetos llevan la etiqueta común `part-of: biblioteca` y la base **no** incluye ningún namespace, porque el namespace es una decisión de cada entorno.
+- **Las variantes (`overlays/`)** reutilizan la base sin modificarla. Desarrollo crea el namespace `biblioteca-dev`, fija 1 réplica por servicio y cambia el texto del catálogo a `[DESARROLLO]` con un parche. Producción crea `biblioteca-prod`, fija 3 réplicas de web y 2 de catálogo, cambia el texto a `[PRODUCCION]` con un parche y duplica el límite de memoria de web (de 128Mi a 256Mi) con otro. Las réplicas se ajustan con el transformador `replicas`; el texto y la memoria, con parches estratégicos.
+- **El `Makefile`** concentra el ciclo de vida en ocho objetivos —`help`, `ver`, `validar`, `deploy`, `test`, `estado`, `borrar` y `todo`— con la variable `ENTORNO ?= desarrollo`, para desplegar un entorno u otro sin cambiar de carpeta ni de comandos.
+
+El resto del documento describe cómo se usa el Makefile, presenta los manifiestos y las variantes, y documenta las **siete comprobaciones** del enunciado con sus salidas reales y capturas de terminal, además de las respuestas a las tres preguntas finales. El alcance es el de un servicio interno (`ClusterIP`, sin Ingress ni persistencia): el objetivo es la reutilización de manifiestos y la automatización, no la aplicación completa de la biblioteca.
+
 ![Diagrama de arquitectura: Services hacia Deployments](docs/diagramas/arquitectura-biblioteca.png)
 
 ## Contenido
