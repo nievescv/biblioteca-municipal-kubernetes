@@ -70,7 +70,7 @@ test:
 	@$(KUBECTL) wait --for=condition=Ready pod/prueba-$(ENTORNO) \
 		-n $(NAMESPACE) --timeout=90s >/dev/null
 	@$(KUBECTL) exec -n $(NAMESPACE) prueba-$(ENTORNO) -- \
-		sh -c "set -e; echo '--- web ---'; curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://web/; curl -fsS http://web/ | grep -o '<title>[^<]*</title>'; echo '--- catalogo ---'; curl -fsS http://catalogo/; echo"
+		sh -c "set -e; echo '--- web ---'; curl --retry 5 --retry-delay 2 --retry-all-errors -fsS -o /dev/null -w 'HTTP %{http_code}\n' http://web/; curl --retry 5 --retry-delay 2 --retry-all-errors -fsS http://web/ | grep -o '<title>[^<]*</title>'; echo '--- catalogo ---'; curl --retry 5 --retry-delay 2 --retry-all-errors -fsS http://catalogo/; echo"
 	@$(KUBECTL) delete pod prueba-$(ENTORNO) -n $(NAMESPACE) --ignore-not-found --grace-period=0 --force >/dev/null 2>&1 || true
 	@echo "OK: web y catalogo responden en $(ENTORNO)"
 
