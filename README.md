@@ -33,10 +33,9 @@ k8s/labs/biblioteca/
 ├── overlays/
 │   ├── desarrollo/          # biblioteca-dev · 1/1 réplicas · parche [DESARROLLO]
 │   └── produccion/          # biblioteca-prod · 3/2 réplicas · parche memoria 256Mi
-├── docs/
-│   ├── capturas/            # evidencias reales de las comprobaciones
-│   └── diagramas/           # arquitectura y estructura Kustomize (SVG/PNG/HTML)
-└── informe/                 # memoria técnica en PDF, DOCX y HTML
+└── docs/
+    ├── capturas/            # evidencias reales de las comprobaciones
+    └── diagramas/           # arquitectura y estructura Kustomize (SVG/PNG/HTML)
 ```
 
 ## Puesta en marcha
@@ -217,7 +216,6 @@ La explicación detallada y las respuestas a las preguntas del enunciado están 
 ## Documentación
 
 - [README del laboratorio](k8s/labs/biblioteca/README.md): uso del Makefile, diseño, comprobaciones y respuestas.
-- [Memoria técnica en PDF](k8s/labs/biblioteca/informe/informe.pdf) y [Word editable](k8s/labs/biblioteca/informe/informe.docx).
 - [Diagrama de arquitectura](k8s/labs/biblioteca/docs/diagramas/arquitectura-biblioteca.png) y [estructura Kustomize](k8s/labs/biblioteca/docs/diagramas/estructura-kustomize.png).
 
 ## Tecnologías
