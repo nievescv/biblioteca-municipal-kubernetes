@@ -1161,7 +1161,7 @@ endif
 </tbody></table>
 <h2 id="sec-24">6.2. Comprobación 1: las dos variantes a la vez</h2>
 <p>La primera ejecución se hizo sobre un clúster sin los namespaces de la biblioteca. <code>make todo</code> creó <code>biblioteca-dev</code> y <code>make todo ENTORNO=produccion</code> creó <code>biblioteca-prod</code>; ninguno de los dos tocó los objetos del otro. Las capturas corresponden a una ejecución completa posterior sobre el mismo clúster, por eso los recursos aparecen como <code>unchanged</code>; las dos variantes siguen desplegadas y el test final pasa.</p>
-<pre><code class="language-text">$ make todo
+<pre><code class="language-zsh">make todo
 ==&gt; Generando overlays/desarrollo
 ==&gt; Generando overlays/produccion
 OK: las dos variantes se generan sin errores
@@ -1180,14 +1180,14 @@ OK: desarrollo desplegado en biblioteca-dev
 <figure class="terminal"><img src="figures/terminal-todo-produccion.png" alt="make todo en producción"><figcaption>make todo en producción</figcaption></figure>
 <h2 id="sec-25">6.3. Comprobación 2: texto correcto en cada entorno</h2>
 <p>El Pod temporal consulta los Services por su nombre DNS dentro del namespace. El texto del catálogo procede del parche de cada overlay, no de un manifiesto duplicado.</p>
-<pre><code class="language-text">$ make test
+<pre><code class="language-zsh">make test
 --- web ---
 HTTP 200
 &lt;title&gt;Welcome to nginx!&lt;/title&gt;
 --- catalogo ---
 [DESARROLLO] Catálogo de la Biblioteca de Villanorte
 
-$ make test ENTORNO=produccion
+make test ENTORNO=produccion
 --- web ---
 HTTP 200
 &lt;title&gt;Welcome to nginx!&lt;/title&gt;
@@ -1198,7 +1198,7 @@ HTTP 200
 <figure class="terminal"><img src="figures/terminal-test-produccion.png" alt="make test en producción"><figcaption>make test en producción</figcaption></figure>
 <h2 id="sec-26">6.4. Comprobación 3: réplicas por entorno</h2>
 <p><code>make estado</code> filtra por <code>part-of=biblioteca</code> en todos los namespaces. Desarrollo queda en 1/1 para web y catálogo; producción, en 3/3 y 2/2.</p>
-<pre><code class="language-text">NAMESPACE         NAME                       READY   UP-TO-DATE   AVAILABLE
+<pre><code class="language-zsh">NAMESPACE         NAME                       READY   UP-TO-DATE   AVAILABLE
 biblioteca-dev    deployment.apps/catalogo   1/1     1            1
 biblioteca-dev    deployment.apps/web        1/1     1            1
 biblioteca-prod   deployment.apps/catalogo   2/2     2            2
@@ -1207,12 +1207,12 @@ biblioteca-prod   deployment.apps/web        3/3     3            3
 <figure class="terminal"><img src="figures/terminal-estado.png" alt="make estado con las dos variantes"><figcaption>make estado con las dos variantes</figcaption></figure>
 <h2 id="sec-27">6.5. Comprobación 4: memoria de web duplicada</h2>
 <p>La base fija <code>128Mi</code>; el parche de producción lo sube a <code>256Mi</code> sin tocar el CPU ni el request. <code>make ver</code> genera el YAML final y el <code>grep</code> muestra solo el bloque relevante.</p>
-<pre><code class="language-text">$ grep -n -B2 -A1 &#39;memory: 128Mi&#39; base/web-deployment.yaml
+<pre><code class="language-zsh">grep -n -B2 -A1 &#39;memory: 128Mi&#39; base/web-deployment.yaml
 28-            limits:
 29-              cpu: 200m
 30:              memory: 128Mi
 
-$ make ver ENTORNO=produccion | grep -n -B2 -A1 &#39;memory: 256Mi&#39;
+make ver ENTORNO=produccion | grep -n -B2 -A1 &#39;memory: 256Mi&#39;
 134-          limits:
 135-            cpu: 200m
 136:            memory: 256Mi
@@ -1220,26 +1220,26 @@ $ make ver ENTORNO=produccion | grep -n -B2 -A1 &#39;memory: 256Mi&#39;
 <figure class="terminal"><img src="figures/terminal-ver-produccion-memoria.png" alt="Límite de memoria en la base y en producción"><figcaption>Límite de memoria en la base y en producción</figcaption></figure>
 <h2 id="sec-28">6.6. Comprobación 5: una versión, dos entornos</h2>
 <p>La imagen se declara una sola vez en <code>base/web-deployment.yaml</code>. Se cambió de <code>1.27.5-alpine</code> a <code>1.28.0-alpine</code>, se aplicaron las dos variantes y se comprobó que los Pods de ambos namespaces ejecutan la nueva imagen. No se duplicó ningún manifiesto.</p>
-<pre><code class="language-text">$ grep -n &#39;image: nginx&#39; base/web-deployment.yaml
+<pre><code class="language-zsh">grep -n &#39;image: nginx&#39; base/web-deployment.yaml
 19:          image: nginx:1.28.0-alpine
 
-$ make ver ENTORNO=desarrollo | grep &#39;image: nginx&#39;
+make ver ENTORNO=desarrollo | grep &#39;image: nginx&#39;
       - image: nginx:1.28.0-alpine
-$ make ver ENTORNO=produccion | grep &#39;image: nginx&#39;
+make ver ENTORNO=produccion | grep &#39;image: nginx&#39;
       - image: nginx:1.28.0-alpine
 </code></pre>
 <figure class="terminal"><img src="figures/terminal-cambio-version.png" alt="Cambio de versión propagado a los dos overlays"><figcaption>Cambio de versión propagado a los dos overlays</figcaption></figure>
 <figure class="terminal"><img src="figures/terminal-cambio-version-pods.png" alt="Pods con nginx:1.28.0-alpine en desarrollo y producción"><figcaption>Pods con nginx:1.28.0-alpine en desarrollo y producción</figcaption></figure>
 <h2 id="sec-29">6.7. Comprobación 6: validación antes de desplegar</h2>
 <p>Se renombró <code>web-service.yaml</code> en una copia de trabajo para simular un error de escritura. <code>make validar</code> devolvió el código 2 y no aplicó nada; al restaurar el fichero, volvió a pasar.</p>
-<pre><code class="language-text">$ make validar; echo &quot;codigo de salida: $?&quot;
+<pre><code class="language-zsh">make validar; echo &quot;codigo de salida: $?&quot;
 ==&gt; Generando overlays/desarrollo
 error: accumulating resources: ... &#39;/home/nieves/lab-biblioteca/base/web-service.yaml&#39;: no such file or directory ...
 make: *** [Makefile:52: validar] Error 1
 codigo de salida: 2
 
-$ mv base/web-service.yaml.bak base/web-service.yaml
-$ make validar
+mv base/web-service.yaml.bak base/web-service.yaml
+make validar
 ==&gt; Generando overlays/desarrollo
 ==&gt; Generando overlays/produccion
 OK: las dos variantes se generan sin errores
@@ -1247,20 +1247,20 @@ OK: las dos variantes se generan sin errores
 <figure class="terminal"><img src="figures/terminal-validar-error.png" alt="make validar detecta el recurso inexistente"><figcaption>make validar detecta el recurso inexistente</figcaption></figure>
 <h2 id="sec-30">6.8. Comprobación 7: borrado completo</h2>
 <p><code>make borrar</code> elimina los objetos del overlay y su Namespace. Después de ejecutarlo en los dos entornos, no quedan namespaces <code>biblioteca-*</code> ni recursos con <code>part-of=biblioteca</code>.</p>
-<pre><code class="language-text">$ make borrar
+<pre><code class="language-zsh">make borrar
 ==&gt; Borrando desarrollo del namespace biblioteca-dev
 namespace &quot;biblioteca-dev&quot; deleted
 ...
 OK: desarrollo eliminado
 
-$ make borrar ENTORNO=produccion
+make borrar ENTORNO=produccion
 ...
 OK: produccion eliminado
 
-$ kubectl get ns | grep biblioteca || echo &#39;sin namespaces biblioteca-*&#39;
+kubectl get ns | grep biblioteca || echo &#39;sin namespaces biblioteca-*&#39;
 sin namespaces biblioteca-*
 
-$ kubectl get deployments,services -A -l part-of=biblioteca
+kubectl get deployments,services -A -l part-of=biblioteca
 No resources found
 </code></pre>
 <figure class="terminal"><img src="figures/terminal-borrar.png" alt="Borrado de las dos variantes y comprobación final"><figcaption>Borrado de las dos variantes y comprobación final</figcaption></figure>
@@ -1318,13 +1318,46 @@ No resources found
 <p>Crearía <code>overlays/pruebas/</code> con su <code>kustomization.yaml</code>, su <code>namespace.yaml</code> (<code>biblioteca-test</code>) y los parches propios: texto <code>[PRUEBAS]</code>, réplicas y memoria. No tocaría <code>base/</code>, <code>overlays/desarrollo/</code> ni <code>overlays/produccion/</code>; seguirían siendo válidos y podrían desplegarse a la vez. En el <code>Makefile</code> habría que añadir <code>pruebas</code> a <code>ENTORNOS_VALIDOS</code> y a la traducción de <code>ENTORNO</code> a namespace; es la única pieza con una lista cerrada. Con muchos entornos, sustituiría el <code>ifeq</code> por una convención <code>biblioteca-$(ENTORNO)</code>.</p>
 <h1 id="sec-36">8. Git y entrega</h1>
 <p>El repositorio se organiza con un commit por parte y una etiqueta final <code>lab-biblioteca</code>:</p>
-<pre><code class="language-text">base: manifiestos comunes de web y catalogo con etiqueta part-of
-overlays: variantes de desarrollo y produccion con namespace, replicas y parches
-make: objetivos help, ver, validar, deploy, test, estado, borrar y todo
-docs: diagramas y capturas de las comprobaciones
-readme: documenta uso, comprobaciones y respuestas
-informe: memoria tecnica del laboratorio
-</code></pre>
+<table>
+<thead>
+<tr>
+<th>Commit</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>chore</code></td>
+<td>Estructura inicial y <code>.gitignore</code></td>
+</tr>
+<tr>
+<td><code>base</code></td>
+<td>Manifiestos comunes de web y catálogo con <code>part-of</code></td>
+</tr>
+<tr>
+<td><code>overlays</code></td>
+<td>Variantes de desarrollo y producción con namespace, réplicas y parches</td>
+</tr>
+<tr>
+<td><code>make</code></td>
+<td>Objetivos <code>help</code>, <code>ver</code>, <code>validar</code>, <code>deploy</code>, <code>test</code>, <code>estado</code>, <code>borrar</code> y <code>todo</code></td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>Diagramas y capturas de las comprobaciones</td>
+</tr>
+<tr>
+<td><code>readme</code></td>
+<td>Uso, comprobaciones y respuestas</td>
+</tr>
+<tr>
+<td><code>informe</code></td>
+<td>Memoria técnica del laboratorio</td>
+</tr>
+<tr>
+<td><code>style</code></td>
+<td>Capturas con zsh, bloques Dracula y esquinas rectas</td>
+</tr>
+</tbody></table>
 <p>La etiqueta se crea con <code>git tag -a lab-biblioteca -m &quot;Entrega del laboratorio Biblioteca Municipal&quot;</code>. El repositorio incluye el README del laboratorio, los diagramas en SVG/PNG, las capturas y este informe en PDF y DOCX.</p>
 <h1 id="sec-37">9. Conclusión</h1>
 <p>La aplicación se despliega en los dos entornos con <code>make todo</code> y convive sin conflictos. Las comprobaciones confirman que el namespace, las réplicas, el texto y la memoria cambian por overlay, que la versión de nginx se propaga desde un único fichero y que <code>make validar</code> detecta un recurso inexistente antes de aplicar. El borrado deja el clúster limpio.</p>
@@ -1571,7 +1604,7 @@ borrar:
 todo: validar deploy test
 </code></pre>
 <h2 id="sec-43">Anexo D. Reproducción desde cero</h2>
-<pre><code class="language-bash"># Clúster de laboratorio (ejemplo con k3d)
+<pre><code class="language-zsh"># Clúster de laboratorio (ejemplo con k3d)
 k3d cluster create biblioteca --agents 1
 
 # Validar y desplegar las dos variantes
@@ -1584,6 +1617,24 @@ make estado
 make borrar
 make borrar ENTORNO=produccion
 </code></pre>
+<style>
+/* Estilo solicitado: bloques Dracula y esquinas rectas */
+pre {
+  background: #282A36 !important;
+  border: 1px solid #44475A !important;
+  border-radius: 0 !important;
+}
+pre code {
+  border-radius: 0 !important;
+}
+.language-zsh .hljs-built_in {
+  color: #50FA7B !important;
+}
+figure img,
+figure.terminal img {
+  border-radius: 0 !important;
+}
+</style>
 
 </main>
 <script>
@@ -2940,6 +2991,29 @@ contains:[e.COMMENT("^\\s*[!#]","$"),{returnBegin:!0,variants:[{begin:a+t},{
 begin:a+s}],contains:[{className:"attr",begin:a,endsParent:!0}],starts:r},{
 className:"attr",begin:a+n+"$"}]}}})();hljs.registerLanguage("properties",e)
 })();
+;hljs.registerLanguage("zsh", function (h) {
+  var COMMANDS =
+    "make|kubectl|k3d|grep|egrep|fgrep|echo|printf|mv|cd|zsh|bash|clear|git|docker|lsd|ls|cp|mkdir|rmdir|rm|ln|tail|head|cat|sed|time|sudo|apt|apt-get|wget|curl|chmod|chown|find|sort|wc|ps|kill|systemctl|service|ssh|scp|rsync|tar|unzip|zip|python|python3|node|npm|npx|pip|pip3|java|javac|pwd|whoami|id|uname|df|du|free|top|htop|vi|vim|nano|touch|tee|diff|less|more|env|export|source|unset|alias|unalias|type|which|command|exec|eval|test|true|false|sleep";
+  return {
+    name: "zsh",
+    aliases: ["zsh"],
+    case_insensitive: false,
+    contains: [
+      h.COMMENT("#.*$"),
+      h.APOS_STRING_MODE,
+      h.QUOTE_STRING_MODE,
+      {
+        scope: "built_in",
+        begin: "^\\s*(?:" + COMMANDS + ")(?=\\s|$)"
+      },
+      {
+        scope: "built_in",
+        begin: "(?<=;\\s*|\\|\\s*|&&\\s*|\\|\\|\\s*)(?:" + COMMANDS + ")(?=\\s|$)"
+      }
+    ]
+  };
+});
+
 </script>
 <script>
 window.__hlError = null;

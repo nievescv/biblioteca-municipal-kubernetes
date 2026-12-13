@@ -35,13 +35,13 @@ biblioteca/
 
 - Un clúster de Kubernetes accesible con `kubectl` (probado en **k3d/k3s**, Kubernetes 1.35).
 - `kubectl` con Kustomize integrado (probado con kubectl 1.34.1 y Kustomize 5.7.1).
-- **GNU Make** y un shell compatible con Bash (probado en WSL2 Ubuntu con GNU Make 4.4.1).
+- **GNU Make** y Zsh (las recetas del Makefile se ejecutan con `/bin/bash`; probado en WSL2 Ubuntu con GNU Make 4.4.1).
 
 No se necesita instalar `kustomize` por separado: se usa `kubectl kustomize`.
 
 ## Uso rápido
 
-```bash
+```zsh
 make help                        # ayuda (objetivo por defecto)
 make validar                     # genera las dos variantes sin aplicar nada
 make todo                        # desarrollo: validar + deploy + test
@@ -53,8 +53,8 @@ make borrar ENTORNO=produccion   # borra la variante de producción
 
 `ENTORNO` vale `desarrollo` (por defecto) o `produccion`. Cualquier otro valor detiene la ejecución antes de tocar el clúster:
 
-```text
-$ make deploy ENTORNO=staging
+```zsh
+make deploy ENTORNO=staging
 Makefile:13: *** ENTORNO no válido: 'staging'. Usa ENTORNO=desarrollo o ENTORNO=produccion.  Alto.
 ```
 
@@ -108,8 +108,8 @@ Las siete comprobaciones del enunciado se ejecutaron sobre un clúster k3d real.
 
 La primera ejecución, sobre un clúster sin los namespaces, creó `biblioteca-dev` y `biblioteca-prod`. Las capturas corresponden a una ejecución completa posterior sobre el mismo clúster, por eso los objetos aparecen como `unchanged`; lo importante es que las dos variantes siguen conviviendo y que el test final pasa.
 
-```text
-$ make todo
+```zsh
+make todo
 ==> Generando overlays/desarrollo
 ==> Generando overlays/produccion
 OK: las dos variantes se generan sin errores
@@ -127,8 +127,8 @@ OK: desarrollo desplegado en biblioteca-dev
 OK: web y catalogo responden en desarrollo
 ```
 
-```text
-$ make todo ENTORNO=produccion
+```zsh
+make todo ENTORNO=produccion
 ==> Aplicando produccion en el namespace biblioteca-prod
 namespace/biblioteca-prod unchanged
 service/catalogo unchanged
@@ -151,8 +151,8 @@ OK: web y catalogo responden en produccion
 
 El Pod temporal consulta los Services por su nombre DNS (`web` y `catalogo`) dentro del namespace de la variante. El texto cambia según el parche del overlay.
 
-```text
-$ make test
+```zsh
+make test
 ==> Probando los Services de desarrollo desde un Pod temporal
 --- web ---
 HTTP 200
@@ -163,8 +163,8 @@ HTTP 200
 OK: web y catalogo responden en desarrollo
 ```
 
-```text
-$ make test ENTORNO=produccion
+```zsh
+make test ENTORNO=produccion
 ==> Probando los Services de produccion desde un Pod temporal
 --- web ---
 HTTP 200
@@ -181,8 +181,8 @@ OK: web y catalogo responden en produccion
 
 ### 3. `make estado` muestra las réplicas correctas
 
-```text
-$ make estado
+```zsh
+make estado
 ==> Deployments y Services con la etiqueta part-of=biblioteca
 NAMESPACE         NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
 biblioteca-dev    deployment.apps/catalogo   1/1     1            1           2m
@@ -205,14 +205,14 @@ Desarrollo queda en **1/1** para web y catálogo; producción en **3/3** y **2/2
 
 La base fija `128Mi`; el parche de producción lo sube a `256Mi`. El resto del bloque `resources` se conserva.
 
-```text
-$ grep -n -B2 -A1 'memory: 128Mi' base/web-deployment.yaml
+```zsh
+grep -n -B2 -A1 'memory: 128Mi' base/web-deployment.yaml
 28-            limits:
 29-              cpu: 200m
 30:              memory: 128Mi
 31-            readinessProbe:
 
-$ make ver ENTORNO=produccion | grep -n -B2 -A1 'memory: 256Mi'
+make ver ENTORNO=produccion | grep -n -B2 -A1 'memory: 256Mi'
 134-          limits:
 135-            cpu: 200m
 136:            memory: 256Mi
@@ -227,20 +227,20 @@ El `cpu` sigue en `200m` y el request en `64Mi`: el parche solo toca `limits.mem
 
 La imagen se declara una sola vez, en `base/web-deployment.yaml`. Se cambió de `nginx:1.27.5-alpine` a `nginx:1.28.0-alpine` y se volvieron a aplicar las dos variantes; los Pods de ambos namespaces quedaron con la nueva imagen.
 
-```text
-$ grep -n 'image: nginx' base/web-deployment.yaml
+```zsh
+grep -n 'image: nginx' base/web-deployment.yaml
 19:          image: nginx:1.28.0-alpine
 
-$ make ver ENTORNO=desarrollo | grep 'image: nginx'
+make ver ENTORNO=desarrollo | grep 'image: nginx'
       - image: nginx:1.28.0-alpine
-$ make ver ENTORNO=produccion | grep 'image: nginx'
+make ver ENTORNO=produccion | grep 'image: nginx'
       - image: nginx:1.28.0-alpine
 
-$ kubectl get pods -n biblioteca-dev  -l app.kubernetes.io/name=web -o 'custom-columns=NAME:.metadata.name,IMAGE:.status.containerStatuses[0].image'
+kubectl get pods -n biblioteca-dev  -l app.kubernetes.io/name=web -o 'custom-columns=NAME:.metadata.name,IMAGE:.status.containerStatuses[0].image'
 NAME                    IMAGE
 web-655d9c966b-h54j4    docker.io/library/nginx:1.28.0-alpine
 
-$ kubectl get pods -n biblioteca-prod -l app.kubernetes.io/name=web -o 'custom-columns=NAME:.metadata.name,IMAGE:.status.containerStatuses[0].image'
+kubectl get pods -n biblioteca-prod -l app.kubernetes.io/name=web -o 'custom-columns=NAME:.metadata.name,IMAGE:.status.containerStatuses[0].image'
 NAME                    IMAGE
 web-86bfff47bc-j7pc9    docker.io/library/nginx:1.28.0-alpine
 web-86bfff47bc-pwtzx    docker.io/library/nginx:1.28.0-alpine
@@ -257,15 +257,15 @@ No se tocó ningún overlay ni se duplicó el manifiesto: ambos heredan la image
 
 Se renombró `web-service.yaml` en una copia de trabajo para simular un error de escritura. `make validar` devolvió un código distinto de cero y no llegó a aplicar nada; al restaurar el fichero, volvió a pasar.
 
-```text
-$ make validar; echo "codigo de salida: $?"
+```zsh
+make validar; echo "codigo de salida: $?"
 ==> Generando overlays/desarrollo
 error: accumulating resources: ... '/home/nieves/lab-biblioteca/base/web-service.yaml': no such file or directory ...
 make: *** [Makefile:52: validar] Error 1
 codigo de salida: 2
 
-$ mv base/web-service.yaml.bak base/web-service.yaml
-$ make validar
+mv base/web-service.yaml.bak base/web-service.yaml
+make validar
 ==> Generando overlays/desarrollo
 ==> Generando overlays/produccion
 OK: las dos variantes se generan sin errores
@@ -277,8 +277,8 @@ La prueba se hizo en `~/lab-biblioteca`, una copia del laboratorio, para no deja
 
 ### 7. `make borrar` deja el clúster sin rastro
 
-```text
-$ make borrar
+```zsh
+make borrar
 ==> Borrando desarrollo del namespace biblioteca-dev
 namespace "biblioteca-dev" deleted
 service "catalogo" deleted from biblioteca-dev namespace
@@ -287,16 +287,16 @@ deployment.apps "catalogo" deleted from biblioteca-dev namespace
 deployment.apps "web" deleted from biblioteca-dev namespace
 OK: desarrollo eliminado
 
-$ make borrar ENTORNO=produccion
+make borrar ENTORNO=produccion
 ==> Borrando produccion del namespace biblioteca-prod
 namespace "biblioteca-prod" deleted
 ...
 OK: produccion eliminado
 
-$ kubectl get ns | grep biblioteca || echo 'sin namespaces biblioteca-*'
+kubectl get ns | grep biblioteca || echo 'sin namespaces biblioteca-*'
 sin namespaces biblioteca-*
 
-$ kubectl get deployments,services -A -l part-of=biblioteca
+kubectl get deployments,services -A -l part-of=biblioteca
 No resources found
 ```
 
@@ -342,12 +342,16 @@ Crearía una carpeta `overlays/pruebas/` con su `kustomization.yaml`, su `namesp
 
 El repositorio incluye una etiqueta `lab-biblioteca` sobre la versión final. Los commits se organizan por partes:
 
-```text
-base: manifiestos comunes de web y catalogo con etiqueta part-of
-overlays: variantes de desarrollo y produccion con namespace, replicas y parches
-make: objetivos help, ver, validar, deploy, test, estado, borrar y todo
-readme: documenta uso, comprobaciones y respuestas
-```
+| Commit | Contenido |
+| --- | --- |
+| `chore` | Estructura inicial y `.gitignore` |
+| `base` | Manifiestos comunes de web y catálogo con `part-of` |
+| `overlays` | Variantes de desarrollo y producción con namespace, réplicas y parches |
+| `make` | Objetivos `help`, `ver`, `validar`, `deploy`, `test`, `estado`, `borrar` y `todo` |
+| `docs` | Diagramas y capturas de las comprobaciones |
+| `readme` | Uso, comprobaciones y respuestas |
+| `informe` | Memoria técnica del laboratorio |
+| `style` | Capturas con zsh, bloques Dracula y esquinas rectas |
 
 ## Referencias
 

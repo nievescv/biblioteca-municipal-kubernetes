@@ -259,8 +259,8 @@ Los ocho objetivos están en `.PHONY`. `deploy` depende de `validar`, de modo qu
 
 La primera ejecución se hizo sobre un clúster sin los namespaces de la biblioteca. `make todo` creó `biblioteca-dev` y `make todo ENTORNO=produccion` creó `biblioteca-prod`; ninguno de los dos tocó los objetos del otro. Las capturas corresponden a una ejecución completa posterior sobre el mismo clúster, por eso los recursos aparecen como `unchanged`; las dos variantes siguen desplegadas y el test final pasa.
 
-```text
-$ make todo
+```zsh
+make todo
 ==> Generando overlays/desarrollo
 ==> Generando overlays/produccion
 OK: las dos variantes se generan sin errores
@@ -284,15 +284,15 @@ OK: desarrollo desplegado en biblioteca-dev
 
 El Pod temporal consulta los Services por su nombre DNS dentro del namespace. El texto del catálogo procede del parche de cada overlay, no de un manifiesto duplicado.
 
-```text
-$ make test
+```zsh
+make test
 --- web ---
 HTTP 200
 <title>Welcome to nginx!</title>
 --- catalogo ---
 [DESARROLLO] Catálogo de la Biblioteca de Villanorte
 
-$ make test ENTORNO=produccion
+make test ENTORNO=produccion
 --- web ---
 HTTP 200
 <title>Welcome to nginx!</title>
@@ -308,7 +308,7 @@ HTTP 200
 
 `make estado` filtra por `part-of=biblioteca` en todos los namespaces. Desarrollo queda en 1/1 para web y catálogo; producción, en 3/3 y 2/2.
 
-```text
+```zsh
 NAMESPACE         NAME                       READY   UP-TO-DATE   AVAILABLE
 biblioteca-dev    deployment.apps/catalogo   1/1     1            1
 biblioteca-dev    deployment.apps/web        1/1     1            1
@@ -322,13 +322,13 @@ biblioteca-prod   deployment.apps/web        3/3     3            3
 
 La base fija `128Mi`; el parche de producción lo sube a `256Mi` sin tocar el CPU ni el request. `make ver` genera el YAML final y el `grep` muestra solo el bloque relevante.
 
-```text
-$ grep -n -B2 -A1 'memory: 128Mi' base/web-deployment.yaml
+```zsh
+grep -n -B2 -A1 'memory: 128Mi' base/web-deployment.yaml
 28-            limits:
 29-              cpu: 200m
 30:              memory: 128Mi
 
-$ make ver ENTORNO=produccion | grep -n -B2 -A1 'memory: 256Mi'
+make ver ENTORNO=produccion | grep -n -B2 -A1 'memory: 256Mi'
 134-          limits:
 135-            cpu: 200m
 136:            memory: 256Mi
@@ -340,13 +340,13 @@ $ make ver ENTORNO=produccion | grep -n -B2 -A1 'memory: 256Mi'
 
 La imagen se declara una sola vez en `base/web-deployment.yaml`. Se cambió de `1.27.5-alpine` a `1.28.0-alpine`, se aplicaron las dos variantes y se comprobó que los Pods de ambos namespaces ejecutan la nueva imagen. No se duplicó ningún manifiesto.
 
-```text
-$ grep -n 'image: nginx' base/web-deployment.yaml
+```zsh
+grep -n 'image: nginx' base/web-deployment.yaml
 19:          image: nginx:1.28.0-alpine
 
-$ make ver ENTORNO=desarrollo | grep 'image: nginx'
+make ver ENTORNO=desarrollo | grep 'image: nginx'
       - image: nginx:1.28.0-alpine
-$ make ver ENTORNO=produccion | grep 'image: nginx'
+make ver ENTORNO=produccion | grep 'image: nginx'
       - image: nginx:1.28.0-alpine
 ```
 
@@ -358,15 +358,15 @@ $ make ver ENTORNO=produccion | grep 'image: nginx'
 
 Se renombró `web-service.yaml` en una copia de trabajo para simular un error de escritura. `make validar` devolvió el código 2 y no aplicó nada; al restaurar el fichero, volvió a pasar.
 
-```text
-$ make validar; echo "codigo de salida: $?"
+```zsh
+make validar; echo "codigo de salida: $?"
 ==> Generando overlays/desarrollo
 error: accumulating resources: ... '/home/nieves/lab-biblioteca/base/web-service.yaml': no such file or directory ...
 make: *** [Makefile:52: validar] Error 1
 codigo de salida: 2
 
-$ mv base/web-service.yaml.bak base/web-service.yaml
-$ make validar
+mv base/web-service.yaml.bak base/web-service.yaml
+make validar
 ==> Generando overlays/desarrollo
 ==> Generando overlays/produccion
 OK: las dos variantes se generan sin errores
@@ -378,21 +378,21 @@ OK: las dos variantes se generan sin errores
 
 `make borrar` elimina los objetos del overlay y su Namespace. Después de ejecutarlo en los dos entornos, no quedan namespaces `biblioteca-*` ni recursos con `part-of=biblioteca`.
 
-```text
-$ make borrar
+```zsh
+make borrar
 ==> Borrando desarrollo del namespace biblioteca-dev
 namespace "biblioteca-dev" deleted
 ...
 OK: desarrollo eliminado
 
-$ make borrar ENTORNO=produccion
+make borrar ENTORNO=produccion
 ...
 OK: produccion eliminado
 
-$ kubectl get ns | grep biblioteca || echo 'sin namespaces biblioteca-*'
+kubectl get ns | grep biblioteca || echo 'sin namespaces biblioteca-*'
 sin namespaces biblioteca-*
 
-$ kubectl get deployments,services -A -l part-of=biblioteca
+kubectl get deployments,services -A -l part-of=biblioteca
 No resources found
 ```
 
@@ -430,14 +430,16 @@ Crearía `overlays/pruebas/` con su `kustomization.yaml`, su `namespace.yaml` (`
 
 El repositorio se organiza con un commit por parte y una etiqueta final `lab-biblioteca`:
 
-```text
-base: manifiestos comunes de web y catalogo con etiqueta part-of
-overlays: variantes de desarrollo y produccion con namespace, replicas y parches
-make: objetivos help, ver, validar, deploy, test, estado, borrar y todo
-docs: diagramas y capturas de las comprobaciones
-readme: documenta uso, comprobaciones y respuestas
-informe: memoria tecnica del laboratorio
-```
+| Commit | Contenido |
+| --- | --- |
+| `chore` | Estructura inicial y `.gitignore` |
+| `base` | Manifiestos comunes de web y catálogo con `part-of` |
+| `overlays` | Variantes de desarrollo y producción con namespace, réplicas y parches |
+| `make` | Objetivos `help`, `ver`, `validar`, `deploy`, `test`, `estado`, `borrar` y `todo` |
+| `docs` | Diagramas y capturas de las comprobaciones |
+| `readme` | Uso, comprobaciones y respuestas |
+| `informe` | Memoria técnica del laboratorio |
+| `style` | Capturas con zsh, bloques Dracula y esquinas rectas |
 
 La etiqueta se crea con `git tag -a lab-biblioteca -m "Entrega del laboratorio Biblioteca Municipal"`. El repositorio incluye el README del laboratorio, los diagramas en SVG/PNG, las capturas y este informe en PDF y DOCX.
 
@@ -701,7 +703,7 @@ todo: validar deploy test
 
 ## Anexo D. Reproducción desde cero
 
-```bash
+```zsh
 # Clúster de laboratorio (ejemplo con k3d)
 k3d cluster create biblioteca --agents 1
 
@@ -715,3 +717,22 @@ make estado
 make borrar
 make borrar ENTORNO=produccion
 ```
+
+<style>
+/* Estilo solicitado: bloques Dracula y esquinas rectas */
+pre {
+  background: #282A36 !important;
+  border: 1px solid #44475A !important;
+  border-radius: 0 !important;
+}
+pre code {
+  border-radius: 0 !important;
+}
+.language-zsh .hljs-built_in {
+  color: #50FA7B !important;
+}
+figure img,
+figure.terminal img {
+  border-radius: 0 !important;
+}
+</style>
