@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arquitectura de la Biblioteca Municipal en Kubernetes</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #F7F9FC; color: #14283D; font-family: 'Segoe UI', Arial, sans-serif; }
+    main { max-width: 1200px; margin: 0 auto; padding: 40px 32px; }
+    .figure { background: #F7F9FC; border: 1px solid rgba(20,40,61,.08); border-radius: 8px; overflow: hidden; }
+    svg { display: block; width: 100%; height: auto; }
+    footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; color: #5A6B7F; font: 8px/1.6 'Cascadia Mono', Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="figure">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="arq-biblioteca-title arq-biblioteca-desc">
+        <title id="arq-biblioteca-title">Arquitectura de la Biblioteca Municipal en Kubernetes</title>
+        <desc id="arq-biblioteca-desc">Dos Services ClusterIP, web y catalogo, enrutan el tráfico a sus Deployments dentro del namespace biblioteca-dev; la misma topología se repite en biblioteca-prod con más réplicas.</desc>
+      
+        <rect width="1120" height="600" fill="#F7F9FC"/>
+      
+        <!-- Cabecera -->
+        <text x="56" y="40" fill="#5A6B7F" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" letter-spacing="1.6">KUBERNETES · KUSTOMIZE · SERVICIOS DE RED E INTERNET</text>
+        <text x="56" y="76" fill="#14283D" font-size="28" font-family="Georgia,'Times New Roman',serif">Biblioteca Municipal de Villanorte</text>
+        <text x="56" y="100" fill="#5A6B7F" font-size="12" font-family="'Segoe UI',Arial,sans-serif">Dos Services internos enrutan el tráfico hacia sus Deployments; la misma topología se despliega en desarrollo y producción.</text>
+      
+        <!-- Zona: namespace -->
+        <rect x="56" y="124" width="1008" height="352" rx="8" fill="rgba(11,83,148,0.03)" stroke="rgba(11,83,148,0.20)" stroke-width="1" stroke-dasharray="5,4"/>
+        <rect x="72" y="116" width="352" height="16" rx="2" fill="#F7F9FC"/>
+        <text x="80" y="128" fill="#0B5394" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" letter-spacing="1.4">NAMESPACE BIBLIOTECA-DEV · IDÉNTICO EN BIBLIOTECA-PROD</text>
+      
+        <!-- Flechas (antes que los nodos) -->
+        <defs>
+          <marker id="arq-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#5A6B7F"/>
+          </marker>
+        </defs>
+        <line x1="344" y1="232" x2="696" y2="232" stroke="#5A6B7F" stroke-width="1.2" marker-end="url(#arq-arrow)"/>
+        <line x1="344" y1="376" x2="696" y2="376" stroke="#5A6B7F" stroke-width="1.2" marker-end="url(#arq-arrow)"/>
+      
+        <!-- Etiquetas de las flechas con máscara y margen -->
+        <rect x="464" y="208" width="112" height="14" rx="2" fill="#F7F9FC"/>
+        <text x="520" y="219" fill="#5A6B7F" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" text-anchor="middle" letter-spacing="0.6">selector app=web</text>
+        <rect x="448" y="352" width="144" height="14" rx="2" fill="#F7F9FC"/>
+        <text x="520" y="363" fill="#5A6B7F" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" text-anchor="middle" letter-spacing="0.6">selector app=catalogo</text>
+      
+        <!-- Service web (focal) -->
+        <rect x="112" y="184" width="232" height="96" rx="6" fill="#E8F0F9" stroke="#0B5394" stroke-width="1.2"/>
+        <rect x="124" y="196" width="56" height="16" rx="2" fill="transparent" stroke="rgba(11,83,148,0.45)" stroke-width="0.8"/>
+        <text x="152" y="207" fill="#0B5394" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" text-anchor="middle" letter-spacing="0.8">SERVICE</text>
+        <text x="132" y="240" fill="#14283D" font-size="16" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Service web</text>
+        <text x="132" y="262" fill="#3D5872" font-size="10" font-family="'Cascadia Mono','Consolas',monospace">ClusterIP · puerto 80</text>
+      
+        <!-- Service catalogo (focal) -->
+        <rect x="112" y="328" width="232" height="96" rx="6" fill="#E8F0F9" stroke="#0B5394" stroke-width="1.2"/>
+        <rect x="124" y="340" width="56" height="16" rx="2" fill="transparent" stroke="rgba(11,83,148,0.45)" stroke-width="0.8"/>
+        <text x="152" y="351" fill="#0B5394" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" text-anchor="middle" letter-spacing="0.8">SERVICE</text>
+        <text x="132" y="384" fill="#14283D" font-size="16" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Service catalogo</text>
+        <text x="132" y="406" fill="#3D5872" font-size="10" font-family="'Cascadia Mono','Consolas',monospace">ClusterIP · 80 → 5678</text>
+      
+        <!-- Deployment web -->
+        <rect x="696" y="184" width="304" height="96" rx="6" fill="#FFFFFF" stroke="#33506B" stroke-width="1.2"/>
+        <rect x="708" y="196" width="56" height="16" rx="2" fill="transparent" stroke="rgba(20,40,61,0.35)" stroke-width="0.8"/>
+        <text x="736" y="207" fill="#33506B" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" text-anchor="middle" letter-spacing="0.8">DEPLOY</text>
+        <text x="716" y="240" fill="#14283D" font-size="16" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Deployment web</text>
+        <text x="716" y="262" fill="#5A6B7F" font-size="10" font-family="'Cascadia Mono','Consolas',monospace">nginx:1.28.0-alpine · 1 réplica</text>
+      
+        <!-- Deployment catalogo -->
+        <rect x="696" y="328" width="304" height="96" rx="6" fill="#FFFFFF" stroke="#33506B" stroke-width="1.2"/>
+        <rect x="708" y="340" width="56" height="16" rx="2" fill="transparent" stroke="rgba(20,40,61,0.35)" stroke-width="0.8"/>
+        <text x="736" y="351" fill="#33506B" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" text-anchor="middle" letter-spacing="0.8">DEPLOY</text>
+        <text x="716" y="384" fill="#14283D" font-size="16" font-weight="600" font-family="'Segoe UI',Arial,sans-serif">Deployment catalogo</text>
+        <text x="716" y="406" fill="#5A6B7F" font-size="10" font-family="'Cascadia Mono','Consolas',monospace">hashicorp/http-echo:1.0.0 · 1 réplica</text>
+      
+        <!-- Pie -->
+        <line x1="56" y1="504" x2="1064" y2="504" stroke="rgba(20,40,61,0.12)" stroke-width="0.8"/>
+        <text x="56" y="532" fill="#5A6B7F" font-size="14" font-family="Georgia,'Times New Roman',serif" font-style="italic">En producción, web escala a 3 réplicas, catálogo a 2 y el límite de memoria de web se duplica (256Mi).</text>
+        <text x="1064" y="532" fill="#5A6B7F" font-size="8" font-family="'Cascadia Mono','Consolas',monospace" text-anchor="end" letter-spacing="1.2">K8S/LABS/BIBLIOTECA</text>
+      </svg>
+    </div>
+    <footer><span>K8s/labs/biblioteca · Servicios de Red e Internet</span><span>arquitectura-biblioteca</span></footer>
+  </main>
+</body>
+</html>
