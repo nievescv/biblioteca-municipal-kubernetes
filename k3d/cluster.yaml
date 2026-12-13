@@ -1,0 +1,8 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: biblioteca
+servers: 1
+agents: 1
+# Versión de K3s fijada: el clúster es siempre el mismo en cualquier equipo.
+image: rancher/k3s:v1.35.5-k3s1

@@ -7,6 +7,16 @@
 ~$*.docx
 preview/
 
-# Sistema
+# Credenciales y kubeconfig: nunca se versionan
+.env
+**/.env
+*.kubeconfig
+kubeconfig
+kubeconfig.yaml
+.kubeconfig
+
+# Sistema y editores
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

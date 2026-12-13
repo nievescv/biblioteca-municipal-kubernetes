@@ -2,6 +2,9 @@
 
 Laboratorio de **Servicios de Red e Internet** (2.º ASIR): dos servicios internos en Kubernetes, una base Kustomize reutilizable, dos variantes de entorno y un `Makefile` que automatiza validación, despliegue, pruebas, estado y borrado.
 
+[![Validar](https://github.com/nievescv/biblioteca-municipal-kubernetes/actions/workflows/validar.yml/badge.svg)](https://github.com/nievescv/biblioteca-municipal-kubernetes/actions/workflows/validar.yml)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-blue)](LICENSE)
+
 ## Introducción
 
 Este repositorio contiene la práctica **«Biblioteca municipal en Kubernetes»**. La biblioteca de Villanorte necesita publicar dos servicios internos —la página web de la biblioteca y un servicio de consulta del catálogo— y se quiere hacerlo de una forma que se pueda mantener sin duplicar ficheros cada vez que cambia un entorno.
