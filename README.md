@@ -38,9 +38,14 @@ k8s/labs/biblioteca/
     └── diagramas/           # arquitectura y estructura Kustomize (SVG/PNG/HTML)
 ```
 
+En la raíz del repositorio están `k3d/cluster.yaml` (clúster local reproducible) y `.github/workflows/validar.yml` (CI que valida y despliega en k3d).
+
 ## Puesta en marcha
 
-Requisitos: un clúster de Kubernetes accesible con `kubectl` (probado en k3d/k3s), GNU Make y Zsh (las recetas del Makefile se ejecutan con `/bin/bash`). No hace falta instalar Kustomize por separado: se usa `kubectl kustomize`.
+Requisitos: `kubectl`, GNU Make y Zsh. Si no tienes un clúster, puedes crear uno local con `k3d cluster create --config k3d/cluster.yaml --wait` (probado en k3d/k3s).
+
+# desde la raíz del repositorio
+k3d cluster create --config k3d/cluster.yaml --wait
 
 ```zsh
 cd k8s/labs/biblioteca
@@ -224,4 +229,4 @@ Kubernetes · Kustomize · kubectl · GNU Make · nginx · hashicorp/http-echo �
 
 ---
 
-**Autora:** Nieves Casado Vicente · 2.º ASIR · Servicios de Red e Internet · 2026
+**Autora:** Nieves Casado Vicente · 2.º ASIR · Servicios de Red e Internet · curso 2026/2027
