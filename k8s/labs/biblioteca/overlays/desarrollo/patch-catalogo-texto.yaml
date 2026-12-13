@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo
+spec:
+  template:
+    spec:
+      containers:
+        - name: catalogo
+          args:
+            - "-text=[DESARROLLO] Catálogo de la Biblioteca de Villanorte"
+            - "-listen=:5678"

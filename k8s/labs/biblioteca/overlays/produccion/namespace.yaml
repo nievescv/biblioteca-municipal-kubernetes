@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: biblioteca-prod
+  labels:
+    part-of: biblioteca
+    entorno: produccion

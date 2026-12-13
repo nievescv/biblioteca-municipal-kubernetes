@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Variante de desarrollo: namespace propio y una réplica de cada servicio.
+namespace: biblioteca-dev
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+labels:
+  - pairs:
+      entorno: desarrollo
+    includeSelectors: true
+
+replicas:
+  - name: web
+    count: 1
+  - name: catalogo
+    count: 1
+
+patches:
+  - path: patch-catalogo-texto.yaml
