@@ -204,11 +204,12 @@ spec:
 
 ## 5.1. Variables y validación
 
-El Makefile define `ENTORNO ?= desarrollo`, una lista de entornos válidos y el namespace correspondiente. La validación con `$(error)` detiene cualquier objetivo si el valor no es `desarrollo` o `produccion`, antes de llamar a `kubectl`. `help` es el objetivo por defecto mediante `.DEFAULT_GOAL`.
+El Makefile define `ENTORNO ?= desarrollo`, la lista de entornos válidos, `KUBECTL ?= kubectl` y el namespace correspondiente. La validación con `$(error)` detiene cualquier objetivo si el valor no es `desarrollo` o `produccion`, antes de llamar a `kubectl`. `help` es el objetivo por defecto mediante `.DEFAULT_GOAL`.
 
 ```make
 ENTORNO ?= desarrollo
 ENTORNOS_VALIDOS := desarrollo produccion
+KUBECTL ?= kubectl
 ifeq ($(filter $(ENTORNO),$(ENTORNOS_VALIDOS)),)
 $(error ENTORNO no válido: '$(ENTORNO)'. Usa ENTORNO=desarrollo o ENTORNO=produccion)
 endif
@@ -654,6 +655,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 ENTORNO ?= desarrollo
 ENTORNOS_VALIDOS := desarrollo produccion
+KUBECTL ?= kubectl
 
 ifeq ($(filter $(ENTORNO),$(ENTORNOS_VALIDOS)),)
 $(error ENTORNO no válido: '$(ENTORNO)')

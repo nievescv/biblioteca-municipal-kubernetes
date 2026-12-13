@@ -1035,9 +1035,10 @@ spec:
 </code></pre>
 <h1 id="sec-18">5. Makefile</h1>
 <h2 id="sec-19">5.1. Variables y validación</h2>
-<p>El Makefile define <code>ENTORNO ?= desarrollo</code>, una lista de entornos válidos y el namespace correspondiente. La validación con <code>$(error)</code> detiene cualquier objetivo si el valor no es <code>desarrollo</code> o <code>produccion</code>, antes de llamar a <code>kubectl</code>. <code>help</code> es el objetivo por defecto mediante <code>.DEFAULT_GOAL</code>.</p>
+<p>El Makefile define <code>ENTORNO ?= desarrollo</code>, la lista de entornos válidos, <code>KUBECTL ?= kubectl</code> y el namespace correspondiente. La validación con <code>$(error)</code> detiene cualquier objetivo si el valor no es <code>desarrollo</code> o <code>produccion</code>, antes de llamar a <code>kubectl</code>. <code>help</code> es el objetivo por defecto mediante <code>.DEFAULT_GOAL</code>.</p>
 <pre><code class="language-make">ENTORNO ?= desarrollo
 ENTORNOS_VALIDOS := desarrollo produccion
+KUBECTL ?= kubectl
 ifeq ($(filter $(ENTORNO),$(ENTORNOS_VALIDOS)),)
 $(error ENTORNO no válido: &#39;$(ENTORNO)&#39;. Usa ENTORNO=desarrollo o ENTORNO=produccion)
 endif
@@ -1557,6 +1558,7 @@ spec:
 .DEFAULT_GOAL := help
 ENTORNO ?= desarrollo
 ENTORNOS_VALIDOS := desarrollo produccion
+KUBECTL ?= kubectl
 
 ifeq ($(filter $(ENTORNO),$(ENTORNOS_VALIDOS)),)
 $(error ENTORNO no válido: &#39;$(ENTORNO)&#39;)
