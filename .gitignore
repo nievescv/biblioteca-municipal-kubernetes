@@ -1,0 +1,12 @@
+# Enunciado y material de trabajo
+/Ejercicio_*.pdf
+/_ejercicio.txt
+
+# Copias y artefactos temporales
+*.bak
+~$*.docx
+preview/
+
+# Sistema
+.DS_Store
+Thumbs.db
